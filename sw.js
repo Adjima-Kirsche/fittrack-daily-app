@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fittrack-pwa-v1';
+const CACHE_NAME = 'fittrack-pwa-v2';
 const CACHE_ASSETS = [
   './',
   './index.html',
@@ -24,17 +24,22 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first: ออนไลน์จะได้ไฟล์ล่าสุดเสมอ ออฟไลน์ค่อยใช้ของที่แคชไว้
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((res) => {
-        if (res && res.status === 200) {
+    fetch(event.request)
+      .then((res) => {
+        if (res && (res.ok || res.type === 'opaque')) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      })
+      .catch(() =>
+        caches.match(event.request).then((cached) =>
+          cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)
+        )
+      )
   );
 });

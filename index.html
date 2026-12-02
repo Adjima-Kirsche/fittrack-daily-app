@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F172A" id="meta-theme-color" />
   <meta name="description" content="FitTrack Daily - แอปบันทึกน้ำหนัก อาหาร และการออกกำลังกาย" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -74,20 +74,20 @@
       <!-- Quick KPI Bar -->
       <div class="kpi-strip">
         <div class="kpi-item">
-          <span class="kpi-label">เช้านี้</span>
-          <strong class="kpi-val" id="kpi-morning">75.30</strong>
+          <span class="kpi-label">น้ำหนักเช้า</span>
+          <strong class="kpi-val" id="kpi-morning">--</strong>
           <span class="kpi-unit">กก.</span>
         </div>
         <div class="kpi-divider"></div>
         <div class="kpi-item">
-          <span class="kpi-label">เทียบเมื่อวาน</span>
-          <strong class="kpi-val" id="kpi-diff">+2.00</strong>
+          <span class="kpi-label">เทียบครั้งก่อน</span>
+          <strong class="kpi-val" id="kpi-diff">--</strong>
           <span class="kpi-unit">กก.</span>
         </div>
         <div class="kpi-divider"></div>
         <div class="kpi-item">
           <span class="kpi-label">เป้าหมายวันนี้</span>
-          <strong class="kpi-val" id="kpi-progress">1/5</strong>
+          <strong class="kpi-val" id="kpi-progress">0/6</strong>
           <span class="kpi-unit">ครบ</span>
         </div>
       </div>
@@ -123,7 +123,7 @@
               </div>
             </div>
             <div class="metric-input-box">
-              <input type="number" id="input-morning" step="0.05" min="30" max="250" placeholder="0.00" />
+              <input type="number" inputmode="decimal" id="input-morning" step="0.05" min="30" max="250" placeholder="0.00" />
               <span>กก.</span>
             </div>
           </div>
@@ -143,7 +143,7 @@
               </div>
             </div>
             <div class="metric-input-box">
-              <input type="number" id="input-walk" step="0.05" min="30" max="250" placeholder="0.00" />
+              <input type="number" inputmode="decimal" id="input-walk" step="0.05" min="30" max="250" placeholder="0.00" />
               <span>กก.</span>
             </div>
           </div>
@@ -166,7 +166,7 @@
               </div>
             </div>
             <div class="metric-input-box">
-              <input type="number" id="input-postmeal" step="0.05" min="30" max="250" placeholder="0.00" />
+              <input type="number" inputmode="decimal" id="input-postmeal" step="0.05" min="30" max="250" placeholder="0.00" />
               <span>กก.</span>
             </div>
           </div>
@@ -202,6 +202,7 @@
                   <th>หลังเดิน</th>
                   <th>หลังกิน</th>
                   <th>ส่วนต่าง</th>
+                  <th>น้ำตาลเช้า</th>
                 </tr>
               </thead>
               <tbody id="history-tbody"></tbody>
@@ -350,7 +351,143 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: SUMMARY & EXPORT ==================== -->
+      <!-- ==================== TAB 4: HEALTH LAB ==================== -->
+      <section class="view-section" id="view-health" role="tabpanel">
+        <div class="section-head">
+          <h2>ค่าสุขภาพ / ผลเลือด</h2>
+          <span class="pill-badge cyan">HEALTH LAB</span>
+        </div>
+
+        <!-- Blood sugar -->
+        <div class="panel-card border-cyan">
+          <div class="panel-header">
+            <h3>🩸 น้ำตาลในเลือด</h3>
+            <span class="hint-text" id="fbs-avg7">เฉลี่ย 7 วัน: --</span>
+          </div>
+          <div class="lab-grid">
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-fbs">ก่อนอาหารเช้า (FBS)</label>
+                <span class="lab-status" id="lab-fbs-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-fbs" step="1" min="0" placeholder="--" />
+                <span>mg/dL</span>
+              </div>
+              <p class="lab-ref">ช่วงทั่วไป 70–99</p>
+              <p class="lab-prev" id="lab-fbs-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-pp">หลังอาหาร 2 ชม.</label>
+                <span class="lab-status" id="lab-pp-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-pp" step="1" min="0" placeholder="--" />
+                <span>mg/dL</span>
+              </div>
+              <p class="lab-ref">ช่วงทั่วไป ต่ำกว่า 140</p>
+              <p class="lab-prev" id="lab-pp-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+          </div>
+          <div class="chart-box glucose-box">
+            <canvas id="glucoseChart"></canvas>
+            <p class="chart-empty" id="glucose-chart-empty" hidden>ยังไม่มีค่าน้ำตาล — กรอกค่าแล้วกราฟจะขึ้นเอง</p>
+          </div>
+        </div>
+
+        <!-- Insulin -->
+        <div class="panel-card border-lime">
+          <div class="panel-header">
+            <h3>💉 อินซูลิน</h3>
+            <span class="pill-badge lime">INSULIN</span>
+          </div>
+          <div class="lab-grid">
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-insulin-dose">อินซูลินที่ฉีดวันนี้</label>
+                <span class="lab-status" id="lab-insulin-dose-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-insulin-dose" step="0.5" min="0" placeholder="--" />
+                <span>ยูนิต</span>
+              </div>
+              <p class="lab-ref">ถ้าไม่ได้ฉีด เว้นว่างได้</p>
+              <p class="lab-prev" id="lab-insulin-dose-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-insulin">อินซูลินในเลือด (อดอาหาร)</label>
+                <span class="lab-status" id="lab-insulin-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-insulin" step="0.1" min="0" placeholder="--" />
+                <span>µIU/mL</span>
+              </div>
+              <p class="lab-ref">ช่วงทั่วไป ประมาณ 2–25</p>
+              <p class="lab-prev" id="lab-insulin-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+          </div>
+          <div class="calc-box">
+            <div>
+              <span class="calc-label">HOMA-IR (คำนวณอัตโนมัติ)</span>
+              <strong class="calc-val" id="homa-value">--</strong>
+              <span class="lab-status" id="homa-status"></span>
+            </div>
+            <p class="calc-hint" id="homa-hint">กรอก “น้ำตาลก่อนอาหาร” และ “อินซูลินในเลือด” ของเช้าวันเดียวกัน</p>
+          </div>
+        </div>
+
+        <!-- Thyroid -->
+        <div class="panel-card border-orange">
+          <div class="panel-header">
+            <h3>🦋 ไทรอยด์</h3>
+            <span class="hint-text">กรอกเฉพาะวันที่ตรวจ</span>
+          </div>
+          <div class="lab-grid">
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-tsh">TSH</label>
+                <span class="lab-status" id="lab-tsh-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-tsh" step="0.01" min="0" placeholder="--" />
+                <span>mIU/L</span>
+              </div>
+              <p class="lab-ref">ช่วงทั่วไป 0.4–4.0</p>
+              <p class="lab-prev" id="lab-tsh-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-ft4">Free T4 (FT4)</label>
+                <span class="lab-status" id="lab-ft4-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-ft4" step="0.01" min="0" placeholder="--" />
+                <span>ng/dL</span>
+              </div>
+              <p class="lab-ref">ช่วงทั่วไป 0.8–1.8</p>
+              <p class="lab-prev" id="lab-ft4-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-ft3">Free T3 (FT3)</label>
+                <span class="lab-status" id="lab-ft3-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-ft3" step="0.01" min="0" placeholder="--" />
+                <span>pg/mL</span>
+              </div>
+              <p class="lab-ref">ช่วงทั่วไป 2.3–4.2</p>
+              <p class="lab-prev" id="lab-ft3-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="disclaimer">ช่วงอ้างอิงในแอปเป็นค่าทั่วไปสำหรับผู้ใหญ่ แต่ละโรงพยาบาล/แล็บอาจใช้ช่วงต่างกันเล็กน้อย ให้ยึดช่วงในใบผลตรวจเป็นหลัก แอปนี้ใช้สำหรับจดบันทึก ไม่ใช่การวินิจฉัยโรค หากค่าผิดปกติควรปรึกษาแพทย์</p>
+      </section>
+
+      <!-- ==================== TAB 5: SUMMARY & EXPORT ==================== -->
       <section class="view-section" id="view-summary" role="tabpanel">
         <div class="section-head">
           <h2>สรุปผลประจำวัน</h2>
@@ -406,7 +543,7 @@
           <path d="M20 9.5v5"></path>
           <line x1="12" y1="6.5" x2="12" y2="17.5"></line>
         </svg>
-        <span>ออกกำลังกาย</span>
+        <span>ออกกำลัง</span>
       </button>
 
       <button type="button" class="nav-tab" data-target="view-meals" role="tab" aria-selected="false">
@@ -414,7 +551,16 @@
           <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
           <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
         </svg>
-        <span>มื้ออาหาร</span>
+        <span>อาหาร</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-target="view-health" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"></path>
+          <path d="M9.5 14.5h5"></path>
+          <path d="M12 12v5"></path>
+        </svg>
+        <span>สุขภาพ</span>
       </button>
 
       <button type="button" class="nav-tab" data-target="view-summary" role="tab" aria-selected="false">
@@ -424,7 +570,7 @@
           <line x1="16" y1="13" x2="8" y2="13"></line>
           <line x1="16" y1="17" x2="8" y2="17"></line>
         </svg>
-        <span>สรุปผล</span>
+        <span>สรุป</span>
       </button>
     </nav>
   </div>

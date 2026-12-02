@@ -1,71 +1,74 @@
 /**
- * FitTrack Daily - Sport & Fitness Weight/Meal/Workout Tracker
+ * FitTrack Daily - Weight / Meal / Workout / Health-lab Tracker
  */
 
 const STORAGE_KEY = 'fittrack_daily_records_v1';
 
-const INITIAL_RECORDS = {
-  '2026-11-29': {
-    morning: 76.50,
-    walk: null,
-    postMeal: null,
-    cardioDone: false,
-    weightDone: false,
-    cardio: '',
-    weightTraining: '',
-    water: 5,
-    breakfast: '',
-    lunch: '',
-    dinner: '',
-    snack: '',
-    note: 'ก่อนออกกำลังกาย'
-  },
-  '2026-11-30': {
-    morning: 75.30,
-    walk: null,
-    postMeal: null,
-    cardioDone: false,
-    weightDone: false,
-    cardio: '',
-    weightTraining: '',
-    water: 6,
-    breakfast: '',
-    lunch: '',
-    dinner: '',
-    snack: '',
-    note: ''
-  },
-  '2026-12-01': {
-    morning: 73.30,
-    walk: null,
-    postMeal: null,
-    cardioDone: false,
-    weightDone: false,
-    cardio: '',
-    weightTraining: '',
-    water: 6,
-    breakfast: '',
-    lunch: '',
-    dinner: '',
-    snack: '',
-    note: ''
-  },
-  '2026-12-02': {
-    morning: 75.30,
-    walk: null,
-    postMeal: null,
-    cardioDone: false,
-    weightDone: false,
-    cardio: '',
-    weightTraining: '',
-    water: 2,
-    breakfast: '',
-    lunch: '',
-    dinner: '',
-    snack: '',
-    note: ''
-  }
+const EMPTY_RECORD = {
+  morning: null,
+  walk: null,
+  postMeal: null,
+  cardioDone: false,
+  weightDone: false,
+  cardio: '',
+  weightTraining: '',
+  water: 0,
+  breakfast: '',
+  lunch: '',
+  dinner: '',
+  snack: '',
+  note: '',
+  // ค่าสุขภาพ / ผลเลือด
+  glucoseFasting: null, // mg/dL
+  glucosePost: null,    // mg/dL (2 ชม. หลังอาหาร)
+  insulinDose: null,    // ยูนิตที่ฉีด
+  insulinFasting: null, // µIU/mL (ผลเลือดขณะอดอาหาร)
+  tsh: null,            // mIU/L
+  ft4: null,            // ng/dL
+  ft3: null             // pg/mL
 };
+
+const INITIAL_RECORDS = {
+  '2026-11-29': { morning: 76.50, water: 5, note: 'ก่อนออกกำลังกาย' },
+  '2026-11-30': { morning: 75.30, water: 6 },
+  '2026-12-01': { morning: 73.30, water: 6 },
+  '2026-12-02': { morning: 75.30, water: 2 }
+};
+
+/**
+ * ช่องค่าสุขภาพ — classify คืนค่า [ระดับ, ข้อความ]
+ * ช่วงอ้างอิงเป็นค่าทั่วไปสำหรับผู้ใหญ่ แต่ละแล็บอาจต่างกันเล็กน้อย
+ */
+const LAB_FIELDS = [
+  {
+    id: 'lab-fbs', key: 'glucoseFasting', name: 'น้ำตาลก่อนอาหาร (FBS)', unit: 'mg/dL', decimals: 0,
+    classify: v => v < 70 ? ['low', 'ต่ำ'] : v < 100 ? ['ok', 'ปกติ'] : v < 126 ? ['warn', 'สูงกว่าปกติ'] : ['high', 'สูง']
+  },
+  {
+    id: 'lab-pp', key: 'glucosePost', name: 'น้ำตาลหลังอาหาร 2 ชม.', unit: 'mg/dL', decimals: 0,
+    classify: v => v < 70 ? ['low', 'ต่ำ'] : v < 140 ? ['ok', 'ปกติ'] : v < 200 ? ['warn', 'สูงกว่าปกติ'] : ['high', 'สูง']
+  },
+  {
+    id: 'lab-insulin-dose', key: 'insulinDose', name: 'อินซูลินที่ฉีด', unit: 'ยูนิต', decimals: 1,
+    classify: null
+  },
+  {
+    id: 'lab-insulin', key: 'insulinFasting', name: 'อินซูลินในเลือด (อดอาหาร)', unit: 'µIU/mL', decimals: 1,
+    classify: v => v < 2 ? ['low', 'ต่ำ'] : v <= 25 ? ['ok', 'ในช่วงทั่วไป'] : ['high', 'สูง']
+  },
+  {
+    id: 'lab-tsh', key: 'tsh', name: 'TSH', unit: 'mIU/L', decimals: 2,
+    classify: v => v < 0.4 ? ['low', 'ต่ำ'] : v <= 4.0 ? ['ok', 'ปกติ'] : ['high', 'สูง']
+  },
+  {
+    id: 'lab-ft4', key: 'ft4', name: 'Free T4', unit: 'ng/dL', decimals: 2,
+    classify: v => v < 0.8 ? ['low', 'ต่ำ'] : v <= 1.8 ? ['ok', 'ปกติ'] : ['high', 'สูง']
+  },
+  {
+    id: 'lab-ft3', key: 'ft3', name: 'Free T3', unit: 'pg/mL', decimals: 2,
+    classify: v => v < 2.3 ? ['low', 'ต่ำ'] : v <= 4.2 ? ['ok', 'ปกติ'] : ['high', 'สูง']
+  }
+];
 
 const THAI_DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 const THAI_MONTHS_SHORT = [
@@ -74,20 +77,37 @@ const THAI_MONTHS_SHORT = [
 ];
 
 let records = loadRecords();
-let currentDate = '2026-12-02';
+let currentDate = todayISO();
 let weightChart = null;
+let glucoseChart = null;
 let deferredInstallPrompt = null;
 
+/* ==========================================================================
+   Data helpers
+   ========================================================================== */
+
+function todayISO() {
+  const dt = new Date();
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function normalizeRecord(r) {
+  return { ...EMPTY_RECORD, ...(r || {}) };
+}
+
 function loadRecords() {
+  const base = {};
+  Object.keys(INITIAL_RECORDS).forEach(d => { base[d] = normalizeRecord(INITIAL_RECORDS[d]); });
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return { ...INITIAL_RECORDS, ...JSON.parse(raw) };
+      const saved = JSON.parse(raw);
+      Object.keys(saved).forEach(d => { base[d] = normalizeRecord(saved[d]); });
     }
   } catch (err) {
     console.warn('Storage read failed:', err);
   }
-  return JSON.parse(JSON.stringify(INITIAL_RECORDS));
+  return base;
 }
 
 function saveRecords() {
@@ -100,23 +120,15 @@ function saveRecords() {
 
 function getRecord(dateStr) {
   if (!records[dateStr]) {
-    records[dateStr] = {
-      morning: null,
-      walk: null,
-      postMeal: null,
-      cardioDone: false,
-      weightDone: false,
-      cardio: '',
-      weightTraining: '',
-      water: 0,
-      breakfast: '',
-      lunch: '',
-      dinner: '',
-      snack: '',
-      note: ''
-    };
+    records[dateStr] = normalizeRecord();
+  } else {
+    records[dateStr] = normalizeRecord(records[dateStr]);
   }
   return records[dateStr];
+}
+
+function isNum(v) {
+  return typeof v === 'number' && !isNaN(v);
 }
 
 function formatThaiHeaderDate(isoDate) {
@@ -142,19 +154,42 @@ function getSortedDates() {
   return Object.keys(records).sort();
 }
 
-function getPrevMorningDate(isoDate) {
+/** วันที่ล่าสุดก่อน isoDate ที่มีค่า key เป็นตัวเลข */
+function getPrevDateWith(isoDate, key) {
   const prevDates = getSortedDates().filter(d => d < isoDate);
   for (let i = prevDates.length - 1; i >= 0; i--) {
-    const val = records[prevDates[i]].morning;
-    if (typeof val === 'number' && !isNaN(val)) return prevDates[i];
+    if (isNum(records[prevDates[i]][key])) return prevDates[i];
   }
   return null;
 }
 
-function formatDiff(val) {
-  if (val === null || val === undefined || isNaN(val)) return '--';
+/** วันที่มีข้อมูลอย่างใดอย่างหนึ่ง (ใช้กับตาราง/กราฟ ไม่ให้วันว่างโผล่) */
+function hasAnyData(r) {
+  return ['morning', 'walk', 'postMeal', ...LAB_FIELDS.map(f => f.key)].some(k => isNum(r[k])) ||
+    r.cardioDone || r.weightDone || (r.water || 0) > 0 ||
+    ['cardio', 'weightTraining', 'breakfast', 'lunch', 'dinner', 'snack', 'note'].some(k => (r[k] || '').trim());
+}
+
+function getDataDates() {
+  return getSortedDates().filter(d => hasAnyData(records[d]) || d === currentDate);
+}
+
+function formatDiff(val, decimals = 2) {
+  if (!isNum(val)) return '--';
   const sign = val > 0 ? '+' : '';
-  return `${sign}${val.toFixed(2)}`;
+  return `${sign}${val.toFixed(decimals)}`;
+}
+
+/** HOMA-IR = FBS (mg/dL) × Fasting insulin (µIU/mL) ÷ 405 */
+function calcHomaIR(rec) {
+  if (!isNum(rec.glucoseFasting) || !isNum(rec.insulinFasting)) return null;
+  return (rec.glucoseFasting * rec.insulinFasting) / 405;
+}
+
+function classifyHoma(v) {
+  if (v < 2.0) return ['ok', 'ปกติ'];
+  if (v <= 2.5) return ['warn', 'เฝ้าระวัง'];
+  return ['high', 'มีแนวโน้มดื้ออินซูลิน'];
 }
 
 /* ==========================================================================
@@ -166,6 +201,8 @@ function renderApp() {
 
   document.getElementById('thai-date-label').textContent = formatThaiHeaderDate(currentDate);
   document.getElementById('date-input').value = currentDate;
+  document.getElementById('date-sub-status').textContent =
+    currentDate === todayISO() ? 'วันนี้ • บันทึกอัตโนมัติ' : 'แตะเพื่อเปลี่ยนวัน • บันทึกอัตโนมัติ';
 
   document.getElementById('input-morning').value = rec.morning ?? '';
   document.getElementById('input-walk').value = rec.walk ?? '';
@@ -180,10 +217,16 @@ function renderApp() {
   document.getElementById('meal-snack').value = rec.snack || '';
   document.getElementById('daily-note').value = rec.note || '';
 
+  LAB_FIELDS.forEach(f => {
+    document.getElementById(f.id).value = rec[f.key] ?? '';
+  });
+
   updateKPIAndDiffs(rec);
   updateWorkoutUI(rec);
+  updateHealthUI(rec);
   renderHistoryTable();
   renderChart();
+  renderGlucoseChart();
   updateSummary(rec);
 }
 
@@ -192,42 +235,43 @@ function updateKPIAndDiffs(rec) {
   const kpiDiff = document.getElementById('kpi-diff');
   const kpiProgress = document.getElementById('kpi-progress');
 
-  kpiMorning.textContent = typeof rec.morning === 'number' ? rec.morning.toFixed(2) : '--';
+  kpiMorning.textContent = isNum(rec.morning) ? rec.morning.toFixed(2) : '--';
 
-  const prevDate = getPrevMorningDate(currentDate);
-  if (typeof rec.morning === 'number' && prevDate) {
+  const prevDate = getPrevDateWith(currentDate, 'morning');
+  if (isNum(rec.morning) && prevDate) {
     const diff = rec.morning - records[prevDate].morning;
     kpiDiff.textContent = formatDiff(diff);
     kpiDiff.className = 'kpi-val ' + (diff < 0 ? 'loss' : diff > 0 ? 'gain' : '');
-    document.getElementById('diff-morning').textContent = `เทียบวันก่อน: ${formatDiff(diff)} กก.`;
+    document.getElementById('diff-morning').textContent = `เทียบครั้งก่อน: ${formatDiff(diff)} กก.`;
   } else {
     kpiDiff.textContent = '--';
     kpiDiff.className = 'kpi-val';
     document.getElementById('diff-morning').textContent = 'ก่อนออกกำลังกาย';
   }
 
-  if (typeof rec.walk === 'number' && typeof rec.morning === 'number') {
+  if (isNum(rec.walk) && isNum(rec.morning)) {
     document.getElementById('diff-walk').textContent = `เทียบตอนเช้า: ${formatDiff(rec.walk - rec.morning)} กก.`;
   } else {
     document.getElementById('diff-walk').textContent = 'เทียบตอนเช้า: --';
   }
 
-  const base = typeof rec.walk === 'number' ? rec.walk : rec.morning;
-  if (typeof rec.postMeal === 'number' && typeof base === 'number') {
-    const label = typeof rec.walk === 'number' ? 'หลังเดิน' : 'ตอนเช้า';
+  const base = isNum(rec.walk) ? rec.walk : rec.morning;
+  if (isNum(rec.postMeal) && isNum(base)) {
+    const label = isNum(rec.walk) ? 'หลังเดิน' : 'ตอนเช้า';
     document.getElementById('diff-postmeal').textContent = `เทียบ${label}: ${formatDiff(rec.postMeal - base)} กก.`;
   } else {
     document.getElementById('diff-postmeal').textContent = 'หลังมื้ออาหาร: --';
   }
 
   const tasks = [
-    typeof rec.morning === 'number',
-    typeof rec.walk === 'number',
-    typeof rec.postMeal === 'number',
-    Boolean((rec.cardio + rec.weightTraining).trim() || rec.cardioDone || rec.weightDone),
-    Boolean((rec.breakfast + rec.lunch + rec.dinner + rec.snack).trim())
+    isNum(rec.morning),
+    isNum(rec.walk),
+    isNum(rec.postMeal),
+    Boolean(((rec.cardio || '') + (rec.weightTraining || '')).trim() || rec.cardioDone || rec.weightDone),
+    Boolean(((rec.breakfast || '') + (rec.lunch || '') + (rec.dinner || '') + (rec.snack || '')).trim()),
+    isNum(rec.glucoseFasting) || isNum(rec.glucosePost)
   ];
-  kpiProgress.textContent = `${tasks.filter(Boolean).length}/5`;
+  kpiProgress.textContent = `${tasks.filter(Boolean).length}/${tasks.length}`;
 }
 
 function updateWorkoutUI(rec) {
@@ -245,19 +289,80 @@ function updateWorkoutUI(rec) {
   document.querySelectorAll('#water-cups .cup-btn').forEach(btn => {
     btn.classList.toggle('filled', Number(btn.dataset.cup) <= water);
   });
+
+  const parts = [];
+  if (isCardioActive) parts.push('คาร์ดิโอ ✓');
+  if (isWeightActive) parts.push('เวท ✓');
+  document.getElementById('workout-status-tag').textContent = parts.length ? parts.join(' • ') : 'เลือกโหมดที่ทำวันนี้';
+}
+
+function setStatusBadge(el, result) {
+  if (!result) {
+    el.textContent = '';
+    el.className = 'lab-status';
+    return;
+  }
+  el.textContent = result[1];
+  el.className = `lab-status ${result[0]}`;
+}
+
+function updateHealthUI(rec) {
+  LAB_FIELDS.forEach(f => {
+    const val = rec[f.key];
+    const statusEl = document.getElementById(`${f.id}-status`);
+    const prevEl = document.getElementById(`${f.id}-prev`);
+
+    setStatusBadge(statusEl, isNum(val) && f.classify ? f.classify(val) : null);
+
+    const prevDate = getPrevDateWith(currentDate, f.key);
+    if (prevDate) {
+      const prevVal = records[prevDate][f.key];
+      let txt = `ครั้งก่อน ${formatThaiShortDate(prevDate).slice(0, 5)}: ${prevVal.toFixed(f.decimals)}`;
+      if (isNum(val)) txt += ` (${formatDiff(val - prevVal, f.decimals)})`;
+      prevEl.textContent = txt;
+    } else {
+      prevEl.textContent = 'ยังไม่มีค่าครั้งก่อน';
+    }
+  });
+
+  // HOMA-IR
+  const homa = calcHomaIR(rec);
+  const homaVal = document.getElementById('homa-value');
+  const homaStatus = document.getElementById('homa-status');
+  const homaHint = document.getElementById('homa-hint');
+  if (homa !== null) {
+    homaVal.textContent = homa.toFixed(2);
+    setStatusBadge(homaStatus, classifyHoma(homa));
+    homaHint.textContent = `${rec.glucoseFasting} × ${rec.insulinFasting} ÷ 405`;
+  } else {
+    homaVal.textContent = '--';
+    setStatusBadge(homaStatus, null);
+    homaHint.textContent = 'กรอก “น้ำตาลก่อนอาหาร” และ “อินซูลินในเลือด” ของเช้าวันเดียวกัน';
+  }
+
+  // ค่าเฉลี่ยน้ำตาลก่อนอาหาร 7 วันล่าสุด (นับถึงวันที่เลือก)
+  const from = shiftDate(currentDate, -6);
+  const vals = getSortedDates()
+    .filter(d => d >= from && d <= currentDate)
+    .map(d => records[d].glucoseFasting)
+    .filter(isNum);
+  const avgEl = document.getElementById('fbs-avg7');
+  avgEl.textContent = vals.length
+    ? `เฉลี่ย 7 วัน: ${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(0)} mg/dL (${vals.length} ครั้ง)`
+    : 'เฉลี่ย 7 วัน: --';
 }
 
 function renderHistoryTable() {
   const tbody = document.getElementById('history-tbody');
   tbody.innerHTML = '';
 
-  const dates = getSortedDates().slice().reverse();
+  const dates = getDataDates().slice().reverse();
   dates.forEach(d => {
     const r = records[d];
-    const prev = getPrevMorningDate(d);
+    const prev = getPrevDateWith(d, 'morning');
     let diffCell = '<span style="color:#94A3B8">-</span>';
 
-    if (typeof r.morning === 'number' && prev) {
+    if (isNum(r.morning) && prev) {
       const diff = r.morning - records[prev].morning;
       const cls = diff < 0 ? 'val-loss' : diff > 0 ? 'val-gain' : '';
       diffCell = `<span class="${cls}">${formatDiff(diff)}</span>`;
@@ -267,103 +372,116 @@ function renderHistoryTable() {
     if (d === currentDate) tr.classList.add('selected-row');
     tr.innerHTML = `
       <td>${formatThaiShortDate(d)}</td>
-      <td>${typeof r.morning === 'number' ? r.morning.toFixed(2) : '-'}</td>
-      <td>${typeof r.walk === 'number' ? r.walk.toFixed(2) : '-'}</td>
-      <td>${typeof r.postMeal === 'number' ? r.postMeal.toFixed(2) : '-'}</td>
+      <td>${isNum(r.morning) ? r.morning.toFixed(2) : '-'}</td>
+      <td>${isNum(r.walk) ? r.walk.toFixed(2) : '-'}</td>
+      <td>${isNum(r.postMeal) ? r.postMeal.toFixed(2) : '-'}</td>
       <td>${diffCell}</td>
+      <td>${isNum(r.glucoseFasting) ? r.glucoseFasting.toFixed(0) : '-'}</td>
     `;
     tr.addEventListener('click', () => {
       currentDate = d;
       renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     tbody.appendChild(tr);
   });
 }
 
+function isVisible(el) {
+  return el && el.offsetParent !== null;
+}
+
+function baseChartOptions() {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: '#0F172A', padding: 10, cornerRadius: 10 }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748B' } },
+      y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 11 }, color: '#64748B' } }
+    }
+  };
+}
+
+function lineDataset(label, data, color) {
+  return {
+    label, data,
+    borderColor: color, backgroundColor: color,
+    borderWidth: 2.4, tension: 0.3, pointRadius: 4, spanGaps: true
+  };
+}
+
 function renderChart() {
   const canvas = document.getElementById('weightChart');
-  if (!canvas || typeof Chart === 'undefined') return;
+  if (!canvas || typeof Chart === 'undefined' || !isVisible(canvas)) return;
 
-  const dates = getSortedDates().slice(-10);
+  const dates = getSortedDates().filter(d => ['morning', 'walk', 'postMeal'].some(k => isNum(records[d][k]))).slice(-10);
   const labels = dates.map(d => formatThaiShortDate(d).slice(0, 5));
 
   if (weightChart) weightChart.destroy();
-
   weightChart = new Chart(canvas, {
     type: 'line',
     data: {
       labels,
       datasets: [
-        {
-          label: 'ตอนเช้า',
-          data: dates.map(d => records[d].morning),
-          borderColor: '#65A30D',
-          backgroundColor: '#65A30D',
-          borderWidth: 2.5,
-          tension: 0.3,
-          pointRadius: 4,
-          spanGaps: true
-        },
-        {
-          label: 'หลังเดินเช้า',
-          data: dates.map(d => records[d].walk),
-          borderColor: '#0891B2',
-          backgroundColor: '#0891B2',
-          borderWidth: 2.2,
-          tension: 0.3,
-          pointRadius: 4,
-          spanGaps: true
-        },
-        {
-          label: 'หลังกิน',
-          data: dates.map(d => records[d].postMeal),
-          borderColor: '#EA580C',
-          backgroundColor: '#EA580C',
-          borderWidth: 2.2,
-          tension: 0.3,
-          pointRadius: 4,
-          spanGaps: true
-        }
+        lineDataset('ตอนเช้า', dates.map(d => records[d].morning), '#65A30D'),
+        lineDataset('หลังเดินเช้า', dates.map(d => records[d].walk), '#0891B2'),
+        lineDataset('หลังกิน', dates.map(d => records[d].postMeal), '#EA580C')
       ]
     },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#0F172A',
-          padding: 10,
-          cornerRadius: 10
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { font: { size: 11 }, color: '#64748B' }
-        },
-        y: {
-          grid: { color: '#F1F5F9' },
-          ticks: { font: { size: 11 }, color: '#64748B' }
-        }
-      }
-    }
+    options: baseChartOptions()
+  });
+}
+
+function renderGlucoseChart() {
+  const canvas = document.getElementById('glucoseChart');
+  const empty = document.getElementById('glucose-chart-empty');
+  if (!canvas || !isVisible(canvas.parentElement)) return;
+  if (typeof Chart === 'undefined') {
+    canvas.style.display = 'none';
+    empty.textContent = 'กราฟต้องต่ออินเทอร์เน็ตครั้งแรกเพื่อโหลด';
+    empty.hidden = false;
+    return;
+  }
+
+  const dates = getSortedDates()
+    .filter(d => isNum(records[d].glucoseFasting) || isNum(records[d].glucosePost))
+    .slice(-14);
+
+  empty.hidden = dates.length > 0;
+  canvas.style.display = dates.length ? 'block' : 'none';
+  if (glucoseChart) { glucoseChart.destroy(); glucoseChart = null; }
+  if (!dates.length) return;
+
+  glucoseChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: dates.map(d => formatThaiShortDate(d).slice(0, 5)),
+      datasets: [
+        lineDataset('ก่อนอาหาร', dates.map(d => records[d].glucoseFasting), '#0891B2'),
+        lineDataset('หลังอาหาร 2 ชม.', dates.map(d => records[d].glucosePost), '#EA580C')
+      ]
+    },
+    options: baseChartOptions()
   });
 }
 
 function updateSummary(rec) {
   const lines = [`🏋️ บันทึกวันที่ ${formatThaiShortDate(currentDate)}`];
-  const mStr = typeof rec.morning === 'number' ? `${rec.morning.toFixed(2)} กก.` : '-';
+  const mStr = isNum(rec.morning) ? `${rec.morning.toFixed(2)} กก.` : '-';
   lines.push(`• น้ำหนักตอนเช้า (ก่อนออกกำลังกาย): ${mStr}`);
 
-  if (typeof rec.walk === 'number') {
-    const dWalk = typeof rec.morning === 'number' ? ` (${formatDiff(rec.walk - rec.morning)} กก.)` : '';
+  if (isNum(rec.walk)) {
+    const dWalk = isNum(rec.morning) ? ` (${formatDiff(rec.walk - rec.morning)} กก.)` : '';
     lines.push(`• นน. หลังเดินเช้า: ${rec.walk.toFixed(2)} กก.${dWalk}`);
   }
 
-  if (typeof rec.postMeal === 'number') {
-    const base = typeof rec.walk === 'number' ? rec.walk : rec.morning;
-    const dMeal = typeof base === 'number' ? ` (${formatDiff(rec.postMeal - base)} กก.)` : '';
+  if (isNum(rec.postMeal)) {
+    const base = isNum(rec.walk) ? rec.walk : rec.morning;
+    const dMeal = isNum(base) ? ` (${formatDiff(rec.postMeal - base)} กก.)` : '';
     lines.push(`• น้ำหนักหลังกิน: ${rec.postMeal.toFixed(2)} กก.${dMeal}`);
   }
 
@@ -380,20 +498,35 @@ function updateSummary(rec) {
   lines.push(`- เย็น: ${rec.dinner || '-'}`);
   if (rec.snack) lines.push(`- มื้อว่าง: ${rec.snack}`);
 
+  const labLines = LAB_FIELDS
+    .filter(f => isNum(rec[f.key]))
+    .map(f => {
+      const st = f.classify ? ` (${f.classify(rec[f.key])[1]})` : '';
+      return `- ${f.name}: ${rec[f.key].toFixed(f.decimals)} ${f.unit}${st}`;
+    });
+  const homa = calcHomaIR(rec);
+  if (homa !== null) labLines.push(`- HOMA-IR: ${homa.toFixed(2)} (${classifyHoma(homa)[1]})`);
+  if (labLines.length) {
+    lines.push('');
+    lines.push('🩺 ค่าสุขภาพ:');
+    lines.push(...labLines);
+  }
+
   if (rec.note) {
     lines.push('');
     lines.push(`📝 โน้ต: ${rec.note}`);
   }
 
-  document.getElementById('summary-preview').textContent = lines.join('
-');
+  document.getElementById('summary-preview').textContent = lines.join('\n');
 }
 
+let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2200);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 /* ==========================================================================
@@ -420,6 +553,19 @@ window.addEventListener('appinstalled', () => {
   showToast('ติดตั้ง FitTrack ลงเครื่องเรียบร้อยแล้ว!');
 });
 
+function onNumberInput(key, value) {
+  const rec = getRecord(currentDate);
+  const num = parseFloat(value);
+  rec[key] = isNaN(num) ? null : num;
+  saveRecords();
+  updateKPIAndDiffs(rec);
+  updateHealthUI(rec);
+  renderHistoryTable();
+  renderChart();
+  renderGlucoseChart();
+  updateSummary(rec);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   // Bottom Tab Navigation
   const navTabs = document.querySelectorAll('.nav-tab');
@@ -434,6 +580,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sec.classList.toggle('active', sec.id === targetId);
       });
       if (targetId === 'view-weight') renderChart();
+      if (targetId === 'view-health') renderGlucoseChart();
+      window.scrollTo({ top: 0 });
     });
   });
 
@@ -459,16 +607,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ['input-walk', 'walk'],
     ['input-postmeal', 'postMeal']
   ].forEach(([id, key]) => {
-    document.getElementById(id).addEventListener('input', (e) => {
-      const rec = getRecord(currentDate);
-      const num = parseFloat(e.target.value);
-      rec[key] = isNaN(num) ? null : num;
-      saveRecords();
-      updateKPIAndDiffs(rec);
-      renderHistoryTable();
-      renderChart();
-      updateSummary(rec);
-    });
+    document.getElementById(id).addEventListener('input', (e) => onNumberInput(key, e.target.value));
+  });
+
+  // Health lab inputs
+  LAB_FIELDS.forEach(f => {
+    document.getElementById(f.id).addEventListener('input', (e) => onNumberInput(f.key, e.target.value));
   });
 
   // Workout toggles
@@ -561,8 +705,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const a = document.createElement('a');
     a.href = url;
     a.download = `fittrack-backup-${currentDate}.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว');
   });
 
@@ -572,13 +718,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        records = { ...records, ...JSON.parse(ev.target.result) };
+        const data = JSON.parse(ev.target.result);
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('bad');
+        Object.keys(data).forEach(d => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d)) records[d] = normalizeRecord(data[d]);
+        });
         saveRecords();
         renderApp();
         showToast('นำเข้าข้อมูลเรียบร้อยแล้ว!');
       } catch {
         showToast('ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์ .json');
       }
+      e.target.value = '';
     };
     reader.readAsText(file);
   });
