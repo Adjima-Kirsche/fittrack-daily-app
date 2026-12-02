@@ -172,6 +172,14 @@
           </div>
         </div>
 
+        <!-- Since last medication change -->
+        <div class="since-card" id="since-med-box" hidden>
+          <span class="since-title" id="since-med-title">ตั้งแต่ปรับยา</span>
+          <strong class="since-val" id="since-med-val">--</strong>
+          <p class="since-sub" id="since-med-sub"></p>
+          <p class="since-sub" id="since-med-note"></p>
+        </div>
+
         <!-- Chart Card -->
         <div class="panel-card">
           <div class="panel-header">
@@ -358,6 +366,56 @@
           <span class="pill-badge cyan">HEALTH LAB</span>
         </div>
 
+        <!-- Medication -->
+        <div class="panel-card border-violet">
+          <div class="panel-header">
+            <h3>💊 ยาและการรักษา</h3>
+            <span class="pill-badge violet">MEDS</span>
+          </div>
+          <div class="toggle-grid">
+            <button type="button" class="sport-toggle" id="toggle-med-taken">
+              <span class="toggle-name">กินยาครบตามสั่ง</span>
+              <span class="toggle-check">✓</span>
+            </button>
+            <button type="button" class="sport-toggle" id="toggle-med-changed">
+              <span class="toggle-name">หมอปรับยาวันนี้</span>
+              <span class="toggle-check">✓</span>
+            </button>
+          </div>
+
+          <div class="field-block" id="med-change-wrap" hidden>
+            <label for="med-change-note" class="field-label">หมอปรับอะไร</label>
+            <input type="text" id="med-change-note" class="sport-input" placeholder="เช่น ลดขนาดยาตัวเดิม, เปลี่ยนยา, เพิ่มยา..." />
+          </div>
+
+          <div class="field-block">
+            <label for="med-list" class="field-label">ยาและขนาดที่กินวันนี้</label>
+            <input type="text" id="med-list" class="sport-input" placeholder="เช่น ชื่อยา 25 mg ก่อนนอน" />
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" id="med-copy-prev" hidden></button>
+            </div>
+          </div>
+
+          <div class="mini-grid">
+            <div class="field-block">
+              <label for="sleep-hours" class="field-label">นอนเมื่อคืน</label>
+              <div class="metric-input-box wide">
+                <input type="number" inputmode="decimal" id="sleep-hours" step="0.5" min="0" max="24" placeholder="--" />
+                <span>ชม.</span>
+              </div>
+            </div>
+            <div class="field-block">
+              <span class="field-label">ความอยากอาหาร</span>
+              <div class="seg" id="appetite-seg">
+                <button type="button" class="seg-btn" data-val="low">น้อย</button>
+                <button type="button" class="seg-btn" data-val="normal">ปกติ</button>
+                <button type="button" class="seg-btn" data-val="high">มาก</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint-text med-hint">กดเลือกเฉพาะวันที่หมอปรับยา แอปจะคำนวณน้ำหนักที่เปลี่ยนไปหลังปรับยาให้ในแท็บน้ำหนักและในรายงานพบแพทย์</p>
+        </div>
+
         <!-- Blood sugar -->
         <div class="panel-card border-cyan">
           <div class="panel-header">
@@ -526,6 +584,24 @@
             </svg>
             คัดลอกสรุปส่งแชท
           </button>
+        </div>
+
+        <div class="panel-card border-violet">
+          <div class="panel-header">
+            <h3>🩺 รายงานสำหรับพบแพทย์</h3>
+            <select id="report-range" class="range-select" aria-label="ช่วงเวลา">
+              <option value="7">7 วัน</option>
+              <option value="14">14 วัน</option>
+              <option value="30" selected>30 วัน</option>
+              <option value="90">90 วัน</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label for="case-note" class="field-label">ข้อมูลเบื้องต้นสำหรับหมอ (กรอกครั้งเดียว)</label>
+            <textarea id="case-note" class="sport-input" rows="3" placeholder="เช่น กินยาอะไรอยู่ กินน้อยแต่น้ำหนักขึ้นลง หมอปรับยาเมื่อไร เริ่มออกกำลังกายเมื่อไร"></textarea>
+          </div>
+          <pre class="summary-box" id="doctor-report"></pre>
+          <button type="button" class="cta-btn" id="copy-report-btn">คัดลอกรายงานให้หมอ</button>
         </div>
 
         <div class="data-actions">

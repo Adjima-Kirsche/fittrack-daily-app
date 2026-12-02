@@ -24,6 +24,10 @@
   --sport-orange-soft: #FFEDD5;
   --sport-orange-dark: #9A3412;
 
+  --sport-violet: #8B5CF6;
+  --sport-violet-soft: #EDE9FE;
+  --sport-violet-dark: #5B21B6;
+
   --border-light: #E2E8F0;
   --radius-xl: 24px;
   --radius-lg: 18px;
@@ -992,4 +996,132 @@ body {
   border-radius: 8px;
   padding: 3px 4px;
   flex-shrink: 0;
+}
+
+/* Medication & doctor report */
+.panel-card.border-violet {
+  border-left: 4px solid var(--sport-violet);
+}
+
+.pill-badge.violet {
+  background: var(--sport-violet-soft);
+  color: var(--sport-violet-dark);
+}
+
+.field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.field-block[hidden] {
+  display: none;
+}
+
+.field-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+}
+
+textarea.sport-input {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+
+.metric-input-box.wide {
+  width: 100%;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 10px 4px;
+  cursor: pointer;
+}
+
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--border-light);
+}
+
+.seg-btn.active {
+  background: #0F172A;
+  color: #FFFFFF;
+}
+
+.med-hint {
+  display: block;
+  margin-top: 10px;
+}
+
+.quick-chips .chip-btn[hidden] {
+  display: none;
+}
+
+.since-card {
+  background: linear-gradient(160deg, #1E1B4B 0%, #312E81 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+
+.since-card[hidden] {
+  display: none;
+}
+
+.since-title {
+  display: block;
+  font-size: 0.78rem;
+  color: #C4B5FD;
+  font-weight: 600;
+}
+
+.since-val {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 2px 0;
+}
+
+.since-val.loss { color: #A3E635; }
+.since-val.gain { color: #FDBA74; }
+
+.since-sub {
+  font-size: 0.74rem;
+  color: #DDD6FE;
+}
+
+.range-select {
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  padding: 4px 6px;
+  background: #FFFFFF;
+  color: var(--ink-dark);
+}
+
+.med-dot {
+  font-size: 0.75rem;
 }
