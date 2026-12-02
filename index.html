@@ -442,7 +442,7 @@
         <div class="panel-card border-orange">
           <div class="panel-header">
             <h3>🦋 ไทรอยด์</h3>
-            <span class="hint-text">กรอกเฉพาะวันที่ตรวจ</span>
+            <span class="hint-text">กรอกเฉพาะค่าที่ตรวจ</span>
           </div>
           <div class="lab-grid">
             <div class="lab-field">
@@ -451,10 +451,10 @@
                 <span class="lab-status" id="lab-tsh-status"></span>
               </div>
               <div class="lab-input-row">
-                <input type="number" inputmode="decimal" id="lab-tsh" step="0.01" min="0" placeholder="--" />
-                <span>mIU/L</span>
+                <input type="number" inputmode="decimal" id="lab-tsh" step="any" min="0" placeholder="--" />
+                <span>µIU/mL</span>
               </div>
-              <p class="lab-ref">ช่วงทั่วไป 0.4–4.0</p>
+              <p class="lab-ref">ช่วงอ้างอิง 0.350–4.940</p>
               <p class="lab-prev" id="lab-tsh-prev">ยังไม่มีค่าครั้งก่อน</p>
             </div>
             <div class="lab-field">
@@ -463,11 +463,23 @@
                 <span class="lab-status" id="lab-ft4-status"></span>
               </div>
               <div class="lab-input-row">
-                <input type="number" inputmode="decimal" id="lab-ft4" step="0.01" min="0" placeholder="--" />
+                <input type="number" inputmode="decimal" id="lab-ft4" step="any" min="0" placeholder="--" />
                 <span>ng/dL</span>
               </div>
-              <p class="lab-ref">ช่วงทั่วไป 0.8–1.8</p>
+              <p class="lab-ref">ช่วงอ้างอิง 0.70–1.48</p>
               <p class="lab-prev" id="lab-ft4-prev">ยังไม่มีค่าครั้งก่อน</p>
+            </div>
+            <div class="lab-field">
+              <div class="lab-top">
+                <label for="lab-t3">Total T3</label>
+                <span class="lab-status" id="lab-t3-status"></span>
+              </div>
+              <div class="lab-input-row">
+                <input type="number" inputmode="decimal" id="lab-t3" step="any" min="0" placeholder="--" />
+                <span>ng/dL</span>
+              </div>
+              <p class="lab-ref">ช่วงอ้างอิง 57–152</p>
+              <p class="lab-prev" id="lab-t3-prev">ยังไม่มีค่าครั้งก่อน</p>
             </div>
             <div class="lab-field">
               <div class="lab-top">
@@ -476,18 +488,15 @@
               </div>
               <div class="lab-input-row">
                 <input type="number" inputmode="decimal" id="lab-ft3" step="any" min="0" placeholder="--" />
-                <select id="lab-ft3-unit" class="unit-select" aria-label="หน่วย Free T3">
-                  <option value="ng/dL">ng/dL</option>
-                  <option value="pg/mL">pg/mL</option>
-                </select>
+                <span>pg/mL</span>
               </div>
-              <p class="lab-ref" id="lab-ft3-ref">ช่วงทั่วไป 0.23–0.42</p>
+              <p class="lab-ref">ช่วงทั่วไป 2.3–4.2</p>
               <p class="lab-prev" id="lab-ft3-prev">ยังไม่มีค่าครั้งก่อน</p>
             </div>
           </div>
         </div>
 
-        <p class="disclaimer">ช่วงอ้างอิงในแอปเป็นค่าทั่วไปสำหรับผู้ใหญ่ แต่ละโรงพยาบาล/แล็บอาจใช้ช่วงต่างกันเล็กน้อย ให้ยึดช่วงในใบผลตรวจเป็นหลัก แอปนี้ใช้สำหรับจดบันทึก ไม่ใช่การวินิจฉัยโรค หากค่าผิดปกติควรปรึกษาแพทย์</p>
+        <p class="disclaimer">ช่วงอ้างอิงไทรอยด์ (TSH, FT4, Total T3) ตั้งตามใบผลตรวจ N Health ส่วนค่าอื่นเป็นค่าทั่วไปสำหรับผู้ใหญ่ แล็บอื่นอาจใช้ช่วงต่างกันเล็กน้อย ให้ยึดช่วงในใบผลตรวจเป็นหลัก แอปนี้ใช้สำหรับจดบันทึก ไม่ใช่การวินิจฉัยโรค หากค่าผิดปกติควรปรึกษาแพทย์</p>
       </section>
 
       <!-- ==================== TAB 5: SUMMARY & EXPORT ==================== -->

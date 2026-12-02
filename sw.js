@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fittrack-pwa-v3';
+const CACHE_NAME = 'fittrack-pwa-v4';
 const CACHE_ASSETS = [
   './',
   './index.html',

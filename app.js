@@ -23,9 +23,10 @@ const EMPTY_RECORD = {
   glucosePost: null,    // mg/dL (2 ชม. หลังอาหาร)
   insulinDose: null,    // ยูนิตที่ฉีด
   insulinFasting: null, // µIU/mL (ผลเลือดขณะอดอาหาร)
-  tsh: null,            // mIU/L
+  tsh: null,            // µIU/mL (= mIU/L)
   ft4: null,            // ng/dL
-  ft3: null             // pg/mL
+  t3Total: null,        // ng/dL (Total T3)
+  ft3: null             // pg/mL (Free T3)
 };
 
 const INITIAL_RECORDS = {
@@ -57,26 +58,28 @@ const LAB_FIELDS = [
     classify: v => v < 2 ? ['low', 'ต่ำ'] : v <= 25 ? ['ok', 'ในช่วงทั่วไป'] : ['high', 'สูง']
   },
   {
-    id: 'lab-tsh', key: 'tsh', name: 'TSH', unit: 'mIU/L', decimals: 2,
-    classify: v => v < 0.4 ? ['low', 'ต่ำ'] : v <= 4.0 ? ['ok', 'ปกติ'] : ['high', 'สูง']
+    // ช่วงอ้างอิง TSH / FT4 / Total T3 ตามใบผลตรวจ N Health
+    id: 'lab-tsh', key: 'tsh', name: 'TSH', unit: 'µIU/mL', decimals: 3,
+    classify: v => v < 0.35 ? ['low', 'ต่ำ'] : v <= 4.94 ? ['ok', 'ปกติ'] : ['high', 'สูง']
   },
   {
     id: 'lab-ft4', key: 'ft4', name: 'Free T4', unit: 'ng/dL', decimals: 2,
-    classify: v => v < 0.8 ? ['low', 'ต่ำ'] : v <= 1.8 ? ['ok', 'ปกติ'] : ['high', 'สูง']
+    classify: v => v < 0.70 ? ['low', 'ต่ำ'] : v <= 1.48 ? ['ok', 'ปกติ'] : ['high', 'สูง']
   },
   {
-    // เก็บค่าในเครื่องเป็น pg/mL เสมอ แต่แสดง/กรอกตามหน่วยที่เลือก (1 ng/dL = 10 pg/mL)
+    id: 'lab-t3', key: 't3Total', name: 'Total T3', unit: 'ng/dL', decimals: 0,
+    classify: v => v < 57 ? ['low', 'ต่ำ'] : v <= 152 ? ['ok', 'ปกติ'] : ['high', 'สูง']
+  },
+  {
     id: 'lab-ft3', key: 'ft3', name: 'Free T3', unit: 'pg/mL', decimals: 2,
-    units: { 'ng/dL': { factor: 10, decimals: 3, ref: 'ช่วงทั่วไป 0.23–0.42' },
-             'pg/mL': { factor: 1, decimals: 2, ref: 'ช่วงทั่วไป 2.3–4.2' } },
     classify: v => v < 2.3 ? ['low', 'ต่ำ'] : v <= 4.2 ? ['ok', 'ปกติ'] : ['high', 'สูง']
   }
 ];
 
 const UNIT_PREF_KEY = 'fittrack_unit_prefs_v1';
 let unitPrefs = (() => {
-  try { return { 'lab-ft3': 'ng/dL', ...JSON.parse(localStorage.getItem(UNIT_PREF_KEY) || '{}') }; }
-  catch { return { 'lab-ft3': 'ng/dL' }; }
+  try { return JSON.parse(localStorage.getItem(UNIT_PREF_KEY) || '{}'); }
+  catch { return {}; }
 })();
 
 function unitInfo(f) {
@@ -117,7 +120,14 @@ function todayISO() {
 }
 
 function normalizeRecord(r) {
-  return { ...EMPTY_RECORD, ...(r || {}) };
+  const rec = { ...EMPTY_RECORD, ...(r || {}) };
+  // ย้ายข้อมูลเก่า: ค่า T3 ที่เคยกรอกในช่อง Free T3 แบบ ng/dL ถูกเก็บเป็น pg/mL (×10)
+  // ค่ามากกว่า 20 pg/mL เป็นไปไม่ได้สำหรับ Free T3 จึงเป็นค่า Total T3 แน่นอน
+  if (isNum(rec.ft3) && rec.ft3 > 20 && !isNum(rec.t3Total)) {
+    rec.t3Total = Math.round(rec.ft3 / 10 * 100) / 100;
+    rec.ft3 = null;
+  }
+  return rec;
 }
 
 function loadRecords() {
