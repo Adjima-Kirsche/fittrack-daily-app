@@ -981,3 +981,15 @@ body {
   padding: 10px 12px;
   line-height: 1.55;
 }
+
+.unit-select {
+  font-family: var(--font-main);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 3px 4px;
+  flex-shrink: 0;
+}

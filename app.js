@@ -65,10 +65,35 @@ const LAB_FIELDS = [
     classify: v => v < 0.8 ? ['low', 'ต่ำ'] : v <= 1.8 ? ['ok', 'ปกติ'] : ['high', 'สูง']
   },
   {
+    // เก็บค่าในเครื่องเป็น pg/mL เสมอ แต่แสดง/กรอกตามหน่วยที่เลือก (1 ng/dL = 10 pg/mL)
     id: 'lab-ft3', key: 'ft3', name: 'Free T3', unit: 'pg/mL', decimals: 2,
+    units: { 'ng/dL': { factor: 10, decimals: 3, ref: 'ช่วงทั่วไป 0.23–0.42' },
+             'pg/mL': { factor: 1, decimals: 2, ref: 'ช่วงทั่วไป 2.3–4.2' } },
     classify: v => v < 2.3 ? ['low', 'ต่ำ'] : v <= 4.2 ? ['ok', 'ปกติ'] : ['high', 'สูง']
   }
 ];
+
+const UNIT_PREF_KEY = 'fittrack_unit_prefs_v1';
+let unitPrefs = (() => {
+  try { return { 'lab-ft3': 'ng/dL', ...JSON.parse(localStorage.getItem(UNIT_PREF_KEY) || '{}') }; }
+  catch { return { 'lab-ft3': 'ng/dL' }; }
+})();
+
+function unitInfo(f) {
+  if (!f.units) return { unit: f.unit, factor: 1, decimals: f.decimals, ref: null };
+  const unit = f.units[unitPrefs[f.id]] ? unitPrefs[f.id] : Object.keys(f.units)[0];
+  return { unit, ...f.units[unit] };
+}
+
+/** ค่าที่เก็บ -> ค่าที่แสดงตามหน่วยที่เลือก */
+function toDisplay(f, v) {
+  return v / unitInfo(f).factor;
+}
+
+function fmtLab(f, v) {
+  const u = unitInfo(f);
+  return (v / u.factor).toFixed(u.decimals);
+}
 
 const THAI_DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 const THAI_MONTHS_SHORT = [
@@ -218,7 +243,13 @@ function renderApp() {
   document.getElementById('daily-note').value = rec.note || '';
 
   LAB_FIELDS.forEach(f => {
-    document.getElementById(f.id).value = rec[f.key] ?? '';
+    const v = rec[f.key];
+    document.getElementById(f.id).value = isNum(v) ? +toDisplay(f, v).toFixed(4) : '';
+    if (f.units) {
+      const u = unitInfo(f);
+      document.getElementById(`${f.id}-unit`).value = u.unit;
+      document.getElementById(`${f.id}-ref`).textContent = u.ref;
+    }
   });
 
   updateKPIAndDiffs(rec);
@@ -317,8 +348,9 @@ function updateHealthUI(rec) {
     const prevDate = getPrevDateWith(currentDate, f.key);
     if (prevDate) {
       const prevVal = records[prevDate][f.key];
-      let txt = `ครั้งก่อน ${formatThaiShortDate(prevDate).slice(0, 5)}: ${prevVal.toFixed(f.decimals)}`;
-      if (isNum(val)) txt += ` (${formatDiff(val - prevVal, f.decimals)})`;
+      const u = unitInfo(f);
+      let txt = `ครั้งก่อน ${formatThaiShortDate(prevDate).slice(0, 5)}: ${fmtLab(f, prevVal)}`;
+      if (isNum(val)) txt += ` (${formatDiff((val - prevVal) / u.factor, u.decimals)})`;
       prevEl.textContent = txt;
     } else {
       prevEl.textContent = 'ยังไม่มีค่าครั้งก่อน';
@@ -502,7 +534,7 @@ function updateSummary(rec) {
     .filter(f => isNum(rec[f.key]))
     .map(f => {
       const st = f.classify ? ` (${f.classify(rec[f.key])[1]})` : '';
-      return `- ${f.name}: ${rec[f.key].toFixed(f.decimals)} ${f.unit}${st}`;
+      return `- ${f.name}: ${fmtLab(f, rec[f.key])} ${unitInfo(f).unit}${st}`;
     });
   const homa = calcHomaIR(rec);
   if (homa !== null) labLines.push(`- HOMA-IR: ${homa.toFixed(2)} (${classifyHoma(homa)[1]})`);
@@ -610,9 +642,19 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById(id).addEventListener('input', (e) => onNumberInput(key, e.target.value));
   });
 
-  // Health lab inputs
+  // Health lab inputs (แปลงหน่วยกลับเป็นหน่วยที่เก็บก่อนบันทึก)
   LAB_FIELDS.forEach(f => {
-    document.getElementById(f.id).addEventListener('input', (e) => onNumberInput(f.key, e.target.value));
+    document.getElementById(f.id).addEventListener('input', (e) => {
+      const num = parseFloat(e.target.value);
+      onNumberInput(f.key, isNaN(num) ? '' : String(num * unitInfo(f).factor));
+    });
+    if (f.units) {
+      document.getElementById(`${f.id}-unit`).addEventListener('change', (e) => {
+        unitPrefs[f.id] = e.target.value;
+        try { localStorage.setItem(UNIT_PREF_KEY, JSON.stringify(unitPrefs)); } catch {}
+        renderApp();
+      });
+    }
   });
 
   // Workout toggles
