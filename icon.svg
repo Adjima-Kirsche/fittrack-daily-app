@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="116" fill="#0F172A"/>
+  <rect x="44" y="44" width="424" height="424" rx="88" stroke="#84CC16" stroke-width="10" stroke-opacity="0.35"/>
+  <!-- Dumbbell Athletic Icon -->
+  <rect x="104" y="184" width="38" height="144" rx="14" fill="#84CC16"/>
+  <rect x="152" y="152" width="44" height="208" rx="16" fill="#A3E635"/>
+  <rect x="196" y="236" width="120" height="40" rx="12" fill="#FFFFFF"/>
+  <rect x="316" y="152" width="44" height="208" rx="16" fill="#A3E635"/>
+  <rect x="370" y="184" width="38" height="144" rx="14" fill="#84CC16"/>
+</svg>

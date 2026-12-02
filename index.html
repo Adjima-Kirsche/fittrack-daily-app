@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" id="meta-theme-color" />
+  <meta name="description" content="FitTrack Daily - แอปบันทึกน้ำหนัก อาหาร และการออกกำลังกาย" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitTrack" />
+  <title>FitTrack Daily — Weight, Diet & Workout</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Athletic Header -->
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11"></path>
+            <path d="M6.5 17.5h11"></path>
+            <path d="M4 9.5v5"></path>
+            <path d="M20 9.5v5"></path>
+            <path d="M2 11v2"></path>
+            <path d="M22 11v2"></path>
+            <line x1="12" y1="6.5" x2="12" y2="17.5"></line>
+          </svg>
+          <span>FITTRACK</span>
+        </div>
+
+        <button type="button" class="install-chip" id="install-app-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="install-btn-label">ติดตั้งแอป</span>
+        </button>
+      </div>
+
+      <!-- Date Navigator -->
+      <div class="date-nav-card">
+        <button type="button" class="nav-arrow" id="prev-date-btn" aria-label="วันก่อนหน้า">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="date-center">
+          <label for="date-input" class="date-main" id="thai-date-label">พุธ 2 ธ.ค. 2569</label>
+          <span class="date-sub" id="date-sub-status">ก่อนออกกำลังกาย • บันทึกอัตโนมัติ</span>
+          <input type="date" id="date-input" class="date-hidden-input" aria-label="เลือกวันที่" />
+        </div>
+
+        <button type="button" class="nav-arrow" id="next-date-btn" aria-label="วันถัดไป">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick KPI Bar -->
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <span class="kpi-label">เช้านี้</span>
+          <strong class="kpi-val" id="kpi-morning">75.30</strong>
+          <span class="kpi-unit">กก.</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-label">เทียบเมื่อวาน</span>
+          <strong class="kpi-val" id="kpi-diff">+2.00</strong>
+          <span class="kpi-unit">กก.</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-label">เป้าหมายวันนี้</span>
+          <strong class="kpi-val" id="kpi-progress">1/5</strong>
+          <span class="kpi-unit">ครบ</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-body">
+      <!-- ==================== TAB 1: BODY & WEIGHT ==================== -->
+      <section class="view-section active" id="view-weight" role="tabpanel">
+        <div class="section-head">
+          <h2>บันทึกน้ำหนัก 3 ช่วงเวลา</h2>
+          <span class="pill-badge lime">PRE & POST WORKOUT</span>
+        </div>
+
+        <div class="weight-cards-stack">
+          <!-- 1. Morning Weight -->
+          <div class="metric-card accent-lime">
+            <div class="metric-info">
+              <div class="metric-icon lime">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <line x1="12" y1="1" x2="12" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="23"></line>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                  <line x1="1" y1="12" x2="3" y2="12"></line>
+                  <line x1="21" y1="12" x2="23" y2="12"></line>
+                </svg>
+              </div>
+              <div>
+                <label for="input-morning" class="metric-title">1. น้ำหนักตอนเช้า</label>
+                <p class="metric-desc" id="diff-morning">ก่อนออกกำลังกาย</p>
+              </div>
+            </div>
+            <div class="metric-input-box">
+              <input type="number" id="input-morning" step="0.05" min="30" max="250" placeholder="0.00" />
+              <span>กก.</span>
+            </div>
+          </div>
+
+          <!-- 2. Post-Walk Weight -->
+          <div class="metric-card accent-cyan">
+            <div class="metric-info">
+              <div class="metric-icon cyan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 4v6l4 2"></path>
+                  <circle cx="12" cy="12" r="9"></circle>
+                </svg>
+              </div>
+              <div>
+                <label for="input-walk" class="metric-title">2. นน. หลังเดินเช้า</label>
+                <p class="metric-desc" id="diff-walk">เทียบตอนเช้า: --</p>
+              </div>
+            </div>
+            <div class="metric-input-box">
+              <input type="number" id="input-walk" step="0.05" min="30" max="250" placeholder="0.00" />
+              <span>กก.</span>
+            </div>
+          </div>
+
+          <!-- 3. Post-Meal Weight -->
+          <div class="metric-card accent-orange">
+            <div class="metric-info">
+              <div class="metric-icon orange">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                  <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                  <line x1="6" y1="1" x2="6" y2="4"></line>
+                  <line x1="10" y1="1" x2="10" y2="4"></line>
+                  <line x1="14" y1="1" x2="14" y2="4"></line>
+                </svg>
+              </div>
+              <div>
+                <label for="input-postmeal" class="metric-title">3. น้ำหนักหลังกิน</label>
+                <p class="metric-desc" id="diff-postmeal">หลังมื้ออาหาร: --</p>
+              </div>
+            </div>
+            <div class="metric-input-box">
+              <input type="number" id="input-postmeal" step="0.05" min="30" max="250" placeholder="0.00" />
+              <span>กก.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Card -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>กราฟแนวโน้มน้ำหนัก</h3>
+            <div class="chart-legend">
+              <span><i class="dot lime"></i>เช้า</span>
+              <span><i class="dot cyan"></i>หลังเดิน</span>
+              <span><i class="dot orange"></i>หลังกิน</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+
+        <!-- History Table -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>ประวัติย้อนหลัง</h3>
+            <span class="hint-text">แตะแถวเพื่อแก้ไข</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>เช้า</th>
+                  <th>หลังเดิน</th>
+                  <th>หลังกิน</th>
+                  <th>ส่วนต่าง</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: WORKOUT (CARDIO & STRENGTH) ==================== -->
+      <section class="view-section" id="view-workout" role="tabpanel">
+        <div class="section-head">
+          <h2>ตารางออกกำลังกายวันนี้</h2>
+          <span class="pill-badge cyan">CARDIO & WEIGHT</span>
+        </div>
+
+        <!-- Activity Ring / Checklist -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>เช็กลิสต์ความฟิตประจำวัน</h3>
+            <span class="hint-text" id="workout-status-tag">เลือกโหมดที่ทำวันนี้</span>
+          </div>
+          <div class="toggle-grid">
+            <button type="button" class="sport-toggle" id="toggle-cardio-done">
+              <span class="toggle-icon">🔥</span>
+              <span class="toggle-name">คาร์ดิโอแล้ว</span>
+              <span class="toggle-check">✓</span>
+            </button>
+            <button type="button" class="sport-toggle" id="toggle-weight-done">
+              <span class="toggle-icon">🏋️</span>
+              <span class="toggle-name">เล่นเวทแล้ว</span>
+              <span class="toggle-check">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cardio Input -->
+        <div class="panel-card border-cyan">
+          <div class="panel-header">
+            <h3>🔥 คาร์ดิโอ (Cardio)</h3>
+            <span class="pill-badge cyan">เผาผลาญไขมัน</span>
+          </div>
+          <input type="text" id="workout-cardio" class="sport-input" placeholder="เช่น เดินเช้า 30 นาที, ฮูลาฮูป 30 นาที..." />
+          <div class="quick-chips" data-target="workout-cardio">
+            <button type="button" class="chip-btn">+ เดินเช้า 30 นาที</button>
+            <button type="button" class="chip-btn">+ ฮูลาฮูป 30 นาที</button>
+            <button type="button" class="chip-btn">+ เดินชัน 20 นาที</button>
+            <button type="button" class="chip-btn">+ เดินริมหาด 45 นาที</button>
+            <button type="button" class="chip-btn">+ ปั่นจักรยาน 30 นาที</button>
+          </div>
+        </div>
+
+        <!-- Weight Training Input -->
+        <div class="panel-card border-lime">
+          <div class="panel-header">
+            <h3>🏋️ เวทเทรนนิ่ง (Weight Training)</h3>
+            <span class="pill-badge lime">สร้างกล้ามเนื้อ</span>
+          </div>
+          <input type="text" id="workout-weight" class="sport-input" placeholder="เช่น Squat 15x3 เซต, Plank 60 วิ, ดัมเบล..." />
+          <div class="quick-chips" data-target="workout-weight">
+            <button type="button" class="chip-btn">+ Squat 15x3 เซต</button>
+            <button type="button" class="chip-btn">+ Plank 60 วิ x3</button>
+            <button type="button" class="chip-btn">+ ดัมเบลแขน 3 เซต</button>
+            <button type="button" class="chip-btn">+ Lunges 12x3 เซต</button>
+            <button type="button" class="chip-btn">+ Glute Bridge 15x3</button>
+          </div>
+        </div>
+
+        <!-- Workout Intensity / Water -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>💧 ปริมาณดื่มน้ำวันนี้</h3>
+            <span class="hint-text" id="water-count-label">0 / 8 แก้ว</span>
+          </div>
+          <div class="water-cups" id="water-cups">
+            <button type="button" class="cup-btn" data-cup="1">1</button>
+            <button type="button" class="cup-btn" data-cup="2">2</button>
+            <button type="button" class="cup-btn" data-cup="3">3</button>
+            <button type="button" class="cup-btn" data-cup="4">4</button>
+            <button type="button" class="cup-btn" data-cup="5">5</button>
+            <button type="button" class="cup-btn" data-cup="6">6</button>
+            <button type="button" class="cup-btn" data-cup="7">7</button>
+            <button type="button" class="cup-btn" data-cup="8">8</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: NUTRITION (4 MEALS) ==================== -->
+      <section class="view-section" id="view-meals" role="tabpanel">
+        <div class="section-head">
+          <h2>บันทึกอาหารแต่ละมื้อ</h2>
+          <span class="pill-badge orange">CLEAN NUTRITION</span>
+        </div>
+
+        <div class="panel-card">
+          <div class="meal-item">
+            <div class="meal-head">
+              <label for="meal-breakfast">☀️ มื้อเช้า (Breakfast)</label>
+            </div>
+            <input type="text" id="meal-breakfast" class="sport-input" placeholder="เช่น ไข่ต้ม 2 ฟอง, อเมริกาโน่ไม่หวาน..." />
+            <div class="quick-chips" data-target="meal-breakfast">
+              <button type="button" class="chip-btn">+ ไข่ต้ม 2 ฟอง</button>
+              <button type="button" class="chip-btn">+ ทดแทนมื้ออาหาร</button>
+              <button type="button" class="chip-btn">+ อเมริกาโน่ไม่หวาน</button>
+              <button type="button" class="chip-btn">+ โฮลวีตปิ้ง</button>
+            </div>
+          </div>
+
+          <div class="meal-item">
+            <div class="meal-head">
+              <label for="meal-lunch">🌤️ มื้อกลางวัน (Lunch)</label>
+            </div>
+            <input type="text" id="meal-lunch" class="sport-input" placeholder="เช่น อกไก่ย่าง, ข้าวกล้อง, ผักลวก..." />
+            <div class="quick-chips" data-target="meal-lunch">
+              <button type="button" class="chip-btn">+ อกไก่ย่าง</button>
+              <button type="button" class="chip-btn">+ ข้าวกล้อง 1 ทัพพี</button>
+              <button type="button" class="chip-btn">+ เกาเหลาไม่กระเทียมเจียว</button>
+              <button type="button" class="chip-btn">+ สลัดอกไก่</button>
+            </div>
+          </div>
+
+          <div class="meal-item">
+            <div class="meal-head">
+              <label for="meal-dinner">🌙 มื้อเย็น (Dinner)</label>
+            </div>
+            <input type="text" id="meal-dinner" class="sport-input" placeholder="เช่น สุกี้น้ำ, ปลานึ่งผักต้ม, งดมื้อเย็น..." />
+            <div class="quick-chips" data-target="meal-dinner">
+              <button type="button" class="chip-btn">+ สุกี้น้ำอกไก่</button>
+              <button type="button" class="chip-btn">+ ปลานึ่งผักต้ม</button>
+              <button type="button" class="chip-btn">+ ไข่ตุ๋น</button>
+              <button type="button" class="chip-btn">+ งดมื้อเย็น / IF</button>
+            </div>
+          </div>
+
+          <div class="meal-item">
+            <div class="meal-head">
+              <label for="meal-snack">🍎 มื้อว่าง / เครื่องดื่ม (Snack)</label>
+            </div>
+            <input type="text" id="meal-snack" class="sport-input" placeholder="เช่น ผลไม้, โยเกิร์ต, ชาเขียวไม่หวาน..." />
+            <div class="quick-chips" data-target="meal-snack">
+              <button type="button" class="chip-btn">+ ฝรั่ง / แอปเปิ้ล</button>
+              <button type="button" class="chip-btn">+ โยเกิร์ตธรรมชาติ</button>
+              <button type="button" class="chip-btn">+ มัทฉะไม่หวาน</button>
+              <button type="button" class="chip-btn">+ อัลมอนด์อบ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SUMMARY & EXPORT ==================== -->
+      <section class="view-section" id="view-summary" role="tabpanel">
+        <div class="section-head">
+          <h2>สรุปผลประจำวัน</h2>
+          <span class="pill-badge lime">DAILY REPORT</span>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>📝 โน้ตสภาพร่างกายวันนี้</h3>
+          </div>
+          <input type="text" id="daily-note" class="sport-input" placeholder="เช่น วันนี้เดินครบ ไม่บวมน้ำ รู้สึกตัวเบาขึ้น..." />
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>ข้อความสรุปสำหรับส่งแชท</h3>
+            <span class="hint-text">อัปเดตอัตโนมัติ</span>
+          </div>
+          <pre class="summary-box" id="summary-preview"></pre>
+          <button type="button" class="cta-btn" id="copy-summary-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            คัดลอกสรุปส่งแชท
+          </button>
+        </div>
+
+        <div class="data-actions">
+          <button type="button" class="secondary-btn" id="export-json-btn">สำรองข้อมูล (.json)</button>
+          <label for="import-json-input" class="secondary-btn">นำเข้าข้อมูล</label>
+          <input type="file" id="import-json-input" accept=".json" hidden />
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Athletic Tab Navigation -->
+    <nav class="bottom-nav" role="tablist" aria-label="เมนูหลัก">
+      <button type="button" class="nav-tab active" data-target="view-weight" role="tab" aria-selected="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18"></path>
+          <path d="M5 8l7-5 7 5"></path>
+          <rect x="3" y="14" width="18" height="7" rx="2"></rect>
+        </svg>
+        <span>น้ำหนัก</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-target="view-workout" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 6.5h11"></path>
+          <path d="M6.5 17.5h11"></path>
+          <path d="M4 9.5v5"></path>
+          <path d="M20 9.5v5"></path>
+          <line x1="12" y1="6.5" x2="12" y2="17.5"></line>
+        </svg>
+        <span>ออกกำลังกาย</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-target="view-meals" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+        </svg>
+        <span>มื้ออาหาร</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-target="view-summary" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>สรุปผล</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Install App Guide Modal -->
+  <div class="modal-overlay" id="install-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+      <h3 id="install-modal-title">ติดตั้ง FitTrack ลงหน้าจอหลัก</h3>
+      <ol class="guide-list">
+        <li><strong>Android (Chrome):</strong> กดจุดสามจุด <code>⋮</code> มุมขวาบน แล้วเลือก <strong>"ติดตั้งแอป" (Install app)</strong></li>
+        <li><strong>iPhone / iPad (Safari):</strong> กดปุ่มแชร์ <code>⎋</code> ด้านล่าง แล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></li>
+      </ol>
+      <button type="button" class="cta-btn" id="close-modal-btn">ตกลง</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-msg" id="toast" role="status" aria-live="polite">คัดลอกสรุปเรียบร้อยแล้ว!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
